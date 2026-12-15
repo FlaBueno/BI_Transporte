@@ -22,7 +22,7 @@ const SYSTEM = [
   'Não invente valores, causas confirmadas ou nomes de clientes.',
   'Quando levantar causas possíveis, deixe claro que são hipóteses a validar.',
   'Formato: texto simples, sem markdown (sem asteriscos, sem #). Use parágrafos curtos ou linhas começando com hífen.',
-  'Limite de aproximadamente 180 palavras.',
+  'Seja objetivo, com no máximo 250 palavras, e sempre conclua a última frase.',
 ].join(' ');
 
 export default async (req) => {
@@ -58,7 +58,7 @@ export default async (req) => {
       },
       body: JSON.stringify({
         model: Netlify.env.get('CLAUDE_MODEL') || 'claude-sonnet-5-5',
-        max_tokens: 700,
+        max_tokens: 1500,
         system: SYSTEM + '\n\nDADOS DO RELATÓRIO:\n' + context,
         messages: [{ role: 'user', content: prompt }],
       }),
@@ -77,9 +77,10 @@ export default async (req) => {
       .join('\n')
       .trim();
 
+   const aviso = data.stop_reason === 'max_tokens' ? '\n\n(resposta resumida por limite de tamanho)' : '';
     return json({ Resposta: texto || 'Sem resposta.' });
   } catch (e) {
     console.error(e);
-    return json({ error: 'Erro interno' }, 500);
+    return json({ Resposta: (texto || 'Sem resposta.') + aviso });
   }
 };
